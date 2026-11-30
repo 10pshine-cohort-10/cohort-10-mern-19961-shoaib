@@ -10,9 +10,22 @@ const startServer = async () => {
     await pool.query("SELECT 1");
     logger.info("Database connected successfully!");
 
-    const server = app.listen(PORT, () =>
-      logger.info({ port: PORT }, "Server is running!"),
-    );
+    const server = app.listen(PORT, async (error) => {
+      if (error) {
+        logger.error({ err: error }, "Error starting the server!");
+        process.exitCode = 1;
+        try {
+          await pool.end();
+        } catch (error) {
+          logger.error(
+            { err: error },
+            "Error terminating the PostgreSQL pool connection!",
+          );
+        }
+      } else {
+        logger.info({ port: PORT }, "Server is running!");
+      }
+    });
 
     let isShuttingDown = false;
 
