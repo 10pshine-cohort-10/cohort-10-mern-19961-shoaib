@@ -2,9 +2,27 @@ import type { ErrorRequestHandler } from "express";
 import logger from "../config/logger.js";
 
 const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
+  let errorType: string | undefined;
+  let errorStatus: number | undefined;
+  const isErrorObject = typeof err === "object" && err !== null;
+
+  if (isErrorObject && "type" in err && typeof err.type === "string") {
+    errorType = err.type;
+  }
+
+  if (
+    isErrorObject &&
+    "status" in err &&
+    typeof err.status === "number" &&
+    Number.isInteger(err.status)
+  ) {
+    errorStatus = err.status;
+  }
+
   logger.error(
     {
-      err,
+      type: errorType,
+      status: errorStatus,
       method: req.method,
       url: req.originalUrl,
     },
@@ -16,8 +34,7 @@ const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   }
 
   if (
-    typeof err === "object" &&
-    err !== null &&
+    isErrorObject &&
     "status" in err &&
     typeof err.status === "number" &&
     Number.isInteger(err.status) &&
