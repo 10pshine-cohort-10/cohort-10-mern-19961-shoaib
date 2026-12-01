@@ -24,7 +24,7 @@ const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
       type: errorType,
       status: errorStatus,
       method: req.method,
-      url: req.originalUrl,
+      url: req.path,
     },
     "Request Error",
   );

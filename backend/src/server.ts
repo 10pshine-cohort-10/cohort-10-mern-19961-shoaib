@@ -28,15 +28,30 @@ const startServer = async () => {
     });
 
     let isShuttingDown = false;
+    let shutdownTimer: NodeJS.Timeout | undefined;
 
     const shutdown = () => {
-      if (isShuttingDown) return;
+      if (isShuttingDown) {
+        logger.warn(
+          "Second shutdown signal received. Forcing connection closure.",
+        );
+
+        if (shutdownTimer) {
+          clearTimeout(shutdownTimer);
+        }
+
+        server.closeAllConnections();
+        return;
+      }
 
       isShuttingDown = true;
 
       logger.info("Shutting down server...");
 
       server.close(async (error) => {
+        if (shutdownTimer) {
+          clearTimeout(shutdownTimer);
+        }
         if (error) {
           logger.error({ err: error }, "Error closing HTTP server");
           process.exitCode = 1;
@@ -55,6 +70,11 @@ const startServer = async () => {
           process.exitCode = 1;
         }
       });
+
+      shutdownTimer = setTimeout(() => {
+        server.closeAllConnections();
+      }, 10000);
+      shutdownTimer.unref();
     };
 
     process.on("SIGINT", shutdown);
