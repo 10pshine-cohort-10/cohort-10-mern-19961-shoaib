@@ -3,13 +3,40 @@ import logger from "../config/logger.js";
 import AppError from "../utils/app-error.js";
 import { signupUser } from "../services/user.service.js";
 
-export const signup = async (req: Request, res: Response) => {
+type SignupPayload = {
+  name: string;
+  email: string;
+  password: string;
+};
+
+const isSignupPayload = (body: unknown): body is SignupPayload => {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return false;
+  }
+
+  const payload = body as Record<string, unknown>;
+
+  return (
+    typeof payload.name === "string" &&
+    typeof payload.email === "string" &&
+    typeof payload.password === "string"
+  );
+};
+
+export const signup = async (req: Request<{}, any, unknown>, res: Response) => {
+  if (!isSignupPayload(req.body)) {
+    return res.status(400).json({
+      status: "error",
+      message: "Invalid request body!",
+    });
+  }
+
   const { name, email, password } = req.body;
   try {
     await signupUser(name, email, password);
 
     return res.status(201).json({
-      status: "scuccess",
+      status: "success",
       message: "User created successfully!",
     });
   } catch (error) {

@@ -18,12 +18,16 @@ const validateUserInputs = (
 ): boolean => {
   if (!name.trim() || !email.trim() || !password) {
     return true;
-  } else {
-    return false;
   }
+
+  return false;
 };
 
 const validateEmailFormat = (email: string): boolean => {
+  if (email.length > 254) {
+    return false;
+  }
+
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   return emailRegex.test(email);
@@ -46,6 +50,10 @@ export const signupUser = async (
 
   if (password.length < 8) {
     throw new AppError("Password must be at least 8 character long.", 400);
+  }
+
+  if (Buffer.byteLength(password, "utf8") > 72) {
+    throw new AppError("Password cannot exceed 72 bytes.", 400);
   }
 
   const isAlreadyExists = await checkForDuplications(email);
