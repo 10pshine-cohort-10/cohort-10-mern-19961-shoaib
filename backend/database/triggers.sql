@@ -1,0 +1,15 @@
+CREATE OR REPLACE FUNCTION set_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+    $$;
+
+CREATE TRIGGER notes_update_trigger
+BEFORE UPDATE
+ON notes
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();
