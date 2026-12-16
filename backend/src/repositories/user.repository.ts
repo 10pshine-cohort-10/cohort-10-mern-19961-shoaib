@@ -1,0 +1,47 @@
+import pool from "../config/database.js";
+import logger from "../config/logger.js";
+import AppError from "../utils/app-error.js";
+
+const checkForDuplications = async (email: string) => {
+  try {
+    const duplicate = await pool.query(
+      `SELECT email FROM users
+      WHERE email = $1`,
+      [email],
+    );
+
+    if (duplicate.rows.length === 0) {
+      return false;
+    } else {
+      return true;
+    }
+  } catch (error) {
+    logger.error({ err: error }, "Failed to check for duplications!");
+    throw error;
+  }
+};
+
+const addUser = async (name: string, email: string, hashPass: string) => {
+  try {
+    await pool.query(
+      `INSERT INTO users
+       (user_name, email, password_hash)
+       VALUES
+       ($1, $2, $3)`,
+      [name, email, hashPass],
+    );
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "23505"
+    ) {
+      throw new AppError("Email already exists!", 409);
+    }
+    logger.error({ err: error }, "Failed to add user in the database!");
+    throw error;
+  }
+};
+
+export { checkForDuplications, addUser };

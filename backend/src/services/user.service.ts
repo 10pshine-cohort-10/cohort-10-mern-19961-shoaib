@@ -1,0 +1,67 @@
+import bcrypt from "bcrypt";
+import AppError from "../utils/app-error.js";
+import {
+  checkForDuplications,
+  addUser,
+} from "../repositories/user.repository.js";
+
+const generateHashPassword = async (pass: string) => {
+  const salt = 10;
+  const hashpass = await bcrypt.hash(pass, salt);
+  return hashpass;
+};
+
+const validateUserInputs = (
+  name: string,
+  email: string,
+  password: string,
+): boolean => {
+  if (!name.trim() || !email.trim() || !password) {
+    return true;
+  }
+
+  return false;
+};
+
+const validateEmailFormat = (email: string): boolean => {
+  if (email.length > 254) {
+    return false;
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  return emailRegex.test(email);
+};
+
+export const signupUser = async (
+  name: string,
+  email: string,
+  password: string,
+) => {
+  const isEmpty = validateUserInputs(name, email, password);
+  if (isEmpty) {
+    throw new AppError("All fields are required!", 400);
+  }
+
+  const isValidEmail = validateEmailFormat(email);
+  if (!isValidEmail) {
+    throw new AppError("Please provide a valid email address.", 400);
+  }
+
+  if (password.length < 8) {
+    throw new AppError("Password must be at least 8 character long.", 400);
+  }
+
+  if (Buffer.byteLength(password, "utf8") > 72) {
+    throw new AppError("Password cannot exceed 72 bytes.", 400);
+  }
+
+  const isAlreadyExists = await checkForDuplications(email);
+  if (isAlreadyExists) {
+    throw new AppError("Email already exists", 409);
+  }
+
+  const hashPass = await generateHashPassword(password);
+
+  await addUser(name, email, hashPass);
+};
