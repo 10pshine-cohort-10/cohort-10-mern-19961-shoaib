@@ -44,4 +44,24 @@ const addUser = async (name: string, email: string, hashPass: string) => {
   }
 };
 
-export { checkForDuplications, addUser };
+const findUserByEmail = async (email: string) => {
+  try {
+    const user = await pool.query(
+      `SELECT user_id, user_name, email, password_hash
+      FROM users
+      WHERE email = $1`,
+      [email],
+    );
+
+    if (user.rows.length === 0) {
+      return null;
+    }
+
+    return user.rows[0];
+  } catch (error) {
+    logger.error({ err: error }, "Failed to find user in the database!");
+    throw error;
+  }
+};
+
+export { checkForDuplications, addUser, findUserByEmail };
