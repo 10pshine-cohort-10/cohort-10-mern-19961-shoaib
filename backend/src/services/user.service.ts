@@ -26,7 +26,7 @@ const validateUserInputs = (
 };
 
 const validateLoginInputs = (email: string, password: string) => {
-  if (!email.trim() || !password.trim()) {
+  if (!email.trim() || !password) {
     return true;
   }
 
@@ -74,7 +74,7 @@ export const signupUser = async (
 
   const hashPass = await generateHashPassword(password);
 
-  await addUser(name, email, hashPass);
+  await addUser(name.trim(), normalizedEmail, hashPass);
 };
 
 export const loginUser = async (email: string, password: string) => {
@@ -88,7 +88,9 @@ export const loginUser = async (email: string, password: string) => {
     throw new AppError("Please provide a valid email address.", 400);
   }
 
-  const foundUser = await findUserByEmail(email);
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const foundUser = await findUserByEmail(normalizedEmail);
   if (!foundUser) {
     throw new AppError("Invalid email or password!", 401);
   }

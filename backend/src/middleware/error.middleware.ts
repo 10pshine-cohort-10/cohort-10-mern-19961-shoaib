@@ -6,7 +6,6 @@ const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   logger.error(
     {
       errorName: err instanceof Error ? err.name : "UnknownError",
-      errorMessage: err instanceof Error ? err.message : "Unknown error",
       method: req.method,
       url: req.path,
     },
@@ -17,6 +16,7 @@ const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
     return next(err);
   }
 
+  // Handle application-specific errors
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       status: "error",
@@ -24,6 +24,15 @@ const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
     });
   }
 
+  // Preserve safe client-error status codes from Express parsers
+  if (typeof err.status === "number" && err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({
+      status: "error",
+      message: "Invalid request!",
+    });
+  }
+
+  // Handle unexpected server errors
   return res.status(500).json({
     status: "error",
     message: "Internal server error!",

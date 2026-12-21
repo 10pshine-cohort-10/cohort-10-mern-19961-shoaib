@@ -87,6 +87,13 @@ export const login = async (
   const { email, password } = req.body;
 
   try {
+    const allowedOrigin = process.env.FRONTEND_URL;
+    const requestOrigin = req.get("origin");
+
+    if (!allowedOrigin || requestOrigin !== allowedOrigin) {
+      throw new AppError("Invalid request origin!", 403);
+    }
+
     const token = await loginUser(email, password);
 
     return res
@@ -109,6 +116,7 @@ export const login = async (
         message: error.message,
       });
     }
+
     logger.error({ err: error }, "Login Failed!");
 
     return res.status(500).json({
