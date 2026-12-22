@@ -35,6 +35,10 @@ export const addNote = async (
 ) => {
   const trimmedTitle = title.trim();
 
+  if (trimmedTitle.includes("\0") || content.includes("\0")) {
+    throw new AppError("Title and content cannot contain NUL characters.", 400);
+  }
+
   if (!trimmedTitle || !content.trim()) {
     throw new AppError("Title and content are required!", 400);
   }
@@ -57,6 +61,10 @@ export const editNote = async (
   }
 
   const trimmedTitle = title.trim();
+
+  if (trimmedTitle.includes("\0") || content.includes("\0")) {
+    throw new AppError("Title and content cannot contain NUL characters.", 400);
+  }
 
   if (!trimmedTitle || !content.trim()) {
     throw new AppError("Title and content are required!", 400);
