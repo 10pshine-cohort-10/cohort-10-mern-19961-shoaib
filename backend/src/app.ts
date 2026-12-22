@@ -1,4 +1,5 @@
 import express, { urlencoded } from "express";
+import cors from "cors";
 import { pinoHttp } from "pino-http";
 import logger from "./config/logger.js";
 import errorHandler from "./middleware/error.middleware.js";
@@ -7,6 +8,15 @@ import cookieParser from "cookie-parser";
 import noteRouter from "./routes/note.routes.js";
 
 const app = express();
+
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 
 app.use(pinoHttp({ logger, autoLogging: true }));
 

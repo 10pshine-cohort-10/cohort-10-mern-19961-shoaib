@@ -39,7 +39,7 @@ export const addNote = async (
     throw new AppError("Title and content are required!", 400);
   }
 
-  if (trimmedTitle.length > MAX_TITLE_LENGTH) {
+  if (Array.from(trimmedTitle).length > MAX_TITLE_LENGTH) {
     throw new AppError("Title cannot exceed 255 characters!", 400);
   }
 
@@ -62,7 +62,7 @@ export const editNote = async (
     throw new AppError("Title and content are required!", 400);
   }
 
-  if (trimmedTitle.length > MAX_TITLE_LENGTH) {
+  if (Array.from(trimmedTitle).length > MAX_TITLE_LENGTH) {
     throw new AppError("Title cannot exceed 255 characters!", 400);
   }
 

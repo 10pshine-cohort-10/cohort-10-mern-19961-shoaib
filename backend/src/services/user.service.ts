@@ -53,7 +53,10 @@ export const signupUser = async (
     throw new AppError("All fields are required!", 400);
   }
 
-  const isValidEmail = validateEmailFormat(email);
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const isValidEmail = validateEmailFormat(normalizedEmail);
+
   if (!isValidEmail) {
     throw new AppError("Please provide a valid email address.", 400);
   }
@@ -66,8 +69,8 @@ export const signupUser = async (
     throw new AppError("Password cannot exceed 72 bytes.", 400);
   }
 
-  const normalizedEmail = email.trim().toLowerCase();
   const isAlreadyExists = await checkForDuplications(normalizedEmail);
+
   if (isAlreadyExists) {
     throw new AppError("Email already exists", 409);
   }
@@ -83,12 +86,13 @@ export const loginUser = async (email: string, password: string) => {
     throw new AppError("All fields are required!", 400);
   }
 
-  const isValidEmail = validateEmailFormat(email);
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const isValidEmail = validateEmailFormat(normalizedEmail);
+
   if (!isValidEmail) {
     throw new AppError("Please provide a valid email address.", 400);
   }
-
-  const normalizedEmail = email.trim().toLowerCase();
 
   const foundUser = await findUserByEmail(normalizedEmail);
   if (!foundUser) {
