@@ -64,4 +64,24 @@ const findUserByEmail = async (email: string) => {
   }
 };
 
-export { checkForDuplications, addUser, findUserByEmail };
+const findUserById = async (userId: number) => {
+  try {
+    const user = await pool.query(
+      `SELECT user_id, user_name, email
+       FROM users
+       WHERE user_id = $1`,
+      [userId],
+    );
+
+    if (user.rows.length === 0) {
+      return null;
+    }
+
+    return user.rows[0];
+  } catch (error) {
+    logger.error({ err: error }, "Failed to find user by ID!");
+    throw error;
+  }
+};
+
+export { checkForDuplications, addUser, findUserByEmail, findUserById };

@@ -1,7 +1,11 @@
 import { type Request, type Response } from "express";
 import logger from "../config/logger.js";
 import AppError from "../utils/app-error.js";
-import { loginUser, signupUser } from "../services/user.service.js";
+import {
+  loginUser,
+  signupUser,
+  getCurrentUser,
+} from "../services/user.service.js";
 
 type SignupPayload = {
   name: string;
@@ -139,4 +143,37 @@ export const logout = (_req: Request, res: Response) => {
       status: "success",
       message: "User logged out successfully!",
     });
+};
+
+export const getMe = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      throw new AppError("Authentication required!", 401);
+    }
+
+    const user = await getCurrentUser(userId);
+
+    return res.status(200).json({
+      status: "success",
+      data: {
+        user,
+      },
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({
+        status: "error",
+        message: error.message,
+      });
+    }
+
+    logger.error({ err: error }, "Failed to retrieve current user!");
+
+    return res.status(500).json({
+      status: "error",
+      message: "Internal server error!",
+    });
+  }
 };
