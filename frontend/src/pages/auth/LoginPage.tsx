@@ -7,13 +7,14 @@ import {
   LockKeyhole,
   NotebookPen,
 } from "lucide-react";
-import { loginUser } from "../../services/auth.service";
+import { useAuth } from "../../contexts/AuthContext";
 import axios from "axios";
 
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,9 +28,9 @@ const LoginPage = () => {
     try {
       setLoading(true);
 
-      await loginUser({ email, password });
+      await login(email, password);
 
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       if (axios.isAxiosError<{ message: string }>(error)) {
         setError(
@@ -160,8 +161,9 @@ const LoginPage = () => {
             </div>
 
             <button
-              type="submit" disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#263B35] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#344D43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#263B35]"
+              type="submit"
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#263B35] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#344D43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#263B35] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Signing in..." : "Sign in"}
               {!loading && <ArrowRight size={17} />}
