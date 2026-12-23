@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -32,16 +33,28 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Tracks newer authentication operations.
+  const authGeneration = useRef(0);
+
   // Restore existing session
   useEffect(() => {
     const restoreSession = async () => {
+      const generation = authGeneration.current;
+
       try {
         const currentUser = await getCurrentUser();
-        setUser(currentUser);
+
+        if (generation === authGeneration.current) {
+          setUser(currentUser);
+        }
       } catch {
-        setUser(null);
+        if (generation === authGeneration.current) {
+          setUser(null);
+        }
       } finally {
-        setIsLoading(false);
+        if (generation === authGeneration.current) {
+          setIsLoading(false);
+        }
       }
     };
 
@@ -50,17 +63,30 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   // Login
   const login = async (email: string, password: string) => {
-    await loginUser({ email, password });
+    const generation = ++authGeneration.current;
 
-    const currentUser = await getCurrentUser();
-    setUser(currentUser);
+    try {
+      await loginUser({ email, password });
+
+      const currentUser = await getCurrentUser();
+
+      if (generation === authGeneration.current) {
+        setUser(currentUser);
+      }
+    } finally {
+      if (generation === authGeneration.current) {
+        setIsLoading(false);
+      }
+    }
   };
 
   // Logout
   const logout = async () => {
-    try {
-      await logoutUser();
-    } finally {
+    const generation = ++authGeneration.current;
+
+    await logoutUser();
+
+    if (generation === authGeneration.current) {
       setUser(null);
     }
   };

@@ -37,7 +37,7 @@ The frontend for the Notely Notes App, built with React, TypeScript, and Tailwin
 3. Create a `.env` file in the frontend directory:
 
    ```env
-   VITE_API_URL=http://localhost:3000/api
+   VITE_API_URL=/api
    ```
 
 4. Start the development server:
