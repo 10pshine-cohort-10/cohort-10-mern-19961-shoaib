@@ -4,6 +4,7 @@ import {
   checkForDuplications,
   addUser,
   findUserByEmail,
+  findUserById,
 } from "../repositories/user.repository.js";
 import { generateToken } from "../utils/jwt.js";
 
@@ -109,4 +110,14 @@ export const loginUser = async (email: string, password: string) => {
 
   const token = generateToken(foundUser.user_id);
   return token;
+};
+
+export const getCurrentUser = async (userId: number) => {
+  const user = await findUserById(userId);
+
+  if (!user) {
+    throw new AppError("User not found!", 404);
+  }
+
+  return user;
 };
