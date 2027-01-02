@@ -1,8 +1,19 @@
 @import "tailwindcss";
 
+/* ==============================
+   Base Styles
+================================ */
+
 @layer base {
   * {
     box-sizing: border-box;
+  }
+
+  html {
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
@@ -19,11 +30,11 @@
       BlinkMacSystemFont,
       "Segoe UI",
       sans-serif;
-    -webkit-font-smoothing: antialiased;
   }
 
   button,
-  input {
+  input,
+  textarea {
     font: inherit;
   }
 
@@ -35,4 +46,155 @@
     color: inherit;
     text-decoration: none;
   }
+
+  ::selection {
+    background: #dce8de;
+    color: #263b35;
+  }
+}
+
+/* ==============================
+   Rich Text Editor
+================================ */
+
+.rich-editor .tiptap {
+  min-height: 240px;
+  outline: none;
+  color: #37443c;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.rich-editor .tiptap p {
+  margin: 0.5rem 0;
+}
+
+.rich-editor .tiptap h2 {
+  margin: 1.25rem 0 0.5rem;
+  color: #263b35;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.rich-editor .tiptap h3 {
+  margin: 1rem 0 0.5rem;
+  color: #263b35;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.rich-editor .tiptap ul,
+.rich-editor .tiptap ol {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+
+.rich-editor .tiptap ul {
+  list-style-type: disc;
+}
+
+.rich-editor .tiptap ol {
+  list-style-type: decimal;
+}
+
+.rich-editor .tiptap blockquote {
+  margin: 1rem 0;
+  border-left: 3px solid #547263;
+  padding-left: 1rem;
+  color: #737c75;
+}
+
+.rich-editor .tiptap hr {
+  margin: 1.25rem 0;
+  border: none;
+  border-top: 1px solid #dce3dc;
+}
+
+/* Text Formatting */
+
+.rich-editor .tiptap strong {
+  font-weight: 700 !important;
+}
+
+.rich-editor .tiptap em {
+  font-style: italic !important;
+}
+
+.rich-editor .tiptap u {
+  text-decoration: underline !important;
+}
+
+.rich-editor .tiptap s {
+  text-decoration: line-through !important;
+}
+
+/* Editor Placeholder */
+
+.rich-editor .tiptap p.is-editor-empty:first-child::before {
+  float: left;
+  height: 0;
+  color: #9aa29b;
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+/* ==============================
+   Note Card Preview
+================================ */
+
+.note-preview {
+  max-height: 120px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: #626d65;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.note-preview p {
+  margin-bottom: 0.4rem;
+}
+
+.note-preview h2,
+.note-preview h3 {
+  margin: 0.5rem 0;
+  color: #263b35;
+  font-weight: 600;
+}
+
+.note-preview ul,
+.note-preview ol {
+  padding-left: 1.25rem;
+}
+
+.note-preview ul {
+  list-style-type: disc;
+}
+
+.note-preview ol {
+  list-style-type: decimal;
+}
+
+.note-preview blockquote {
+  border-left: 2px solid #547263;
+  padding-left: 0.75rem;
+  color: #737c75;
+}
+
+/* Note Preview Formatting */
+
+.note-preview strong {
+  font-weight: 700;
+}
+
+.note-preview em {
+  font-style: italic;
+}
+
+.note-preview u {
+  text-decoration: underline;
+}
+
+.note-preview s {
+  text-decoration: line-through;
 }
